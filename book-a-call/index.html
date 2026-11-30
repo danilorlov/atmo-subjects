@@ -258,7 +258,8 @@ fbq('init','1526831918648629');fbq('track','PageView');
 
 <script>
 {
-const flow=['reason','qual','year','fit','fees','details','time','done'];
+const IN=/^india$/i.test(new URLSearchParams(location.search).get('market')||'');
+const flow=['reason','qual','year','fit','fees','details','time','done'].filter(s=>!(IN&&s==='fees'));
 const stepOf={reason:0,qual:0,year:0,fit:0,fees:0,details:1,time:1,done:2};
 const pics={reason:'reason',qual:'qual',year:'year',fit:'fit',fees:'fees',details:'details',time:'details',done:'details'};
 const stats={reason:['1,000+','students worldwide'],qual:['95%','exam success rate'],year:['40+','countries'],fit:['45+','Russell Group placements'],fees:['14 days','full money-back guarantee'],details:['15+','Oxbridge offers in 2024'],time:['15+','Oxbridge offers in 2024'],done:['96%','university acceptance rate']};
@@ -332,7 +333,7 @@ async function send(){
  const parts=$('#name').value.trim().split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
  const d=days[ans.day],when=`${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} ${ans.time} UK`;
  const utm=['utm_source','utm_medium','utm_campaign','utm_content'].map(k=>qs.get(k)?`${k}=${qs.get(k)}`:'').filter(Boolean).join(', ');
- const msg=['Book a call',`Reason: ${label('reason')}`,`Qualification: ${ans.qual}`,`Year: ${ans.year}`,`Fit: ${label('fit')}`,`Fees: ${label('fees')}`,`Call: ${ans.way}, ${when}`].concat(qs.get('market')?[`Market: ${qs.get('market')}`]:[]).concat(utm?[`UTM: ${utm}`]:[]).join(' | ');
+ const msg=['Book a call',`Reason: ${label('reason')}`,`Qualification: ${ans.qual}`,`Year: ${ans.year}`,`Fit: ${label('fit')}`,...(IN?[]:[`Fees: ${label('fees')}`]),`Call: ${ans.way}, ${when}`].concat(qs.get('market')?[`Market: ${qs.get('market')}`]:[]).concat(utm?[`UTM: ${utm}`]:[]).join(' | ');
  const body={fields:[
   {objectTypeId:'0-1',name:'firstname',value:first},
   {objectTypeId:'0-1',name:'lastname',value:last},
