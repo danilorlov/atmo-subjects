@@ -288,7 +288,7 @@ fbq('init','1526831918648629');fbq('track','PageView');
       ${hbars([['Autumn 2024','111,700',Math.round(111700/126000*100)],['Autumn 2025','126,000',100,true]])}
       ${statEnd('That is up 12.8% in a year, so more families are looking beyond the school gate. Online school keeps the structure: live lessons, British qualifications and UCAS support.', `DfE elective home education, autumn 2025/26. Home education is a wider group than online school. ${link('ehe')}`)}`,
     fee:() => { const f = yearlyFee(); return `<h2>The same qualifications. A very different bill.</h2>
-      ${hbars([[st.school === 'board' ? 'Average boarding school, a year' : 'Average private day school, a year', gbp(f), 100],['ATMO School Full Programme, a year', '£8,640', Math.round(8640/f*100), true]])}
+      ${hbars([[st.school === 'board' ? 'Average boarding school, a year' : 'Average private day school, a year', gbp(f), 100],['ATMO School Full Programme, a year', '£7,200', Math.round(7200/f*100), true]])}
       ${statEnd('The Cambridge and Pearson Edexcel qualifications are the same.', `ISC Census 2026 average termly fees × 3, before VAT. ATMO School: plus £100 enrolment. ${link('isc')}`)}`; }
   };
 
