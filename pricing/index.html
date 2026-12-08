@@ -177,13 +177,13 @@ fbq('init','1526831918648629');fbq('track','PageView');
 </div></section>
 
 <section class="sec soft doodle-blue" id="fees"><div class="wrap stack">
-<div class="head"><div><h2>Choose a programme</h2><p class="sub">Monthly figures are the yearly fee spread over the 10-month school year.</p></div>
+<div class="head"><div><h2>Choose a programme</h2><p class="sub">Monthly figures are the yearly fee averaged over 12 months.</p></div>
 <div class="row"><div class="pills" role="group" aria-label="Level"><button data-level="a">A-Level</button><button data-level="i">IGCSE/GCSE</button></div>
 <div class="pills" role="group" aria-label="Payment plan"><button data-plan="m">Monthly</button><button data-plan="t">Termly<span class="tag">−13%</span></button><button data-plan="a">Annual<span class="tag">−24%</span></button></div></div></div>
 <div class="cards">
 <div class="card"><div><div class="name">Core Programme</div><div class="lvl" id="cLvl"></div></div><div><div class="old" id="cOld"></div><div class="pr"><span class="num" id="cP"></span><span class="per">/ month</span></div><div class="note" id="cN"></div></div><div class="feat"><div>Platform</div><div>Learning content</div><div>Assessments</div><div>Chat with teacher</div><div>Tech support</div></div><a class="btn line" href="/#call">Start with Core</a></div>
 <div class="card dark"><div class="badge">Most popular</div><div><div class="name">Full Programme</div><div class="lvl" id="fLvl"></div></div><div><div class="old" id="fOld"></div><div class="pr"><span class="num" id="fP"></span><span class="per">/ month</span></div><div class="note" id="fN"></div></div><div class="feat"><div>Live online small-group lessons</div><div>Platform, structured content and assessments</div><div>Real-time analytics</div><div>Progress tracking and forecasting</div><div>Tutor and mentor support</div><div>Teacher guidance</div><div>Tech support</div></div><a class="btn white" href="/#call">Apply now</a></div>
-<div class="card"><div><div class="name">Single Subject</div><div class="lvl">IGCSE or A-Level · 1 subject</div></div><div><div class="old"></div><div class="pr"><span class="num">£96</span><span class="per">/ month</span></div><div class="note">£960 a year, billed annually only. Plus £100 enrolment fee.</div></div><div class="feat"><div>Platform</div><div>Learning content</div><div>Assessments</div><div>Chat with teacher</div><div>Tech support</div></div><a class="btn line" href="/#call">Try one subject</a></div>
+<div class="card"><div><div class="name">Single Subject</div><div class="lvl">IGCSE or A-Level · 1 subject</div></div><div><div class="old"></div><div class="pr"><span class="num">£80</span><span class="per">/ month</span></div><div class="note">£960 a year, billed annually only. Plus £100 enrolment fee.</div></div><div class="feat"><div>Platform</div><div>Learning content</div><div>Assessments</div><div>Chat with teacher</div><div>Tech support</div></div><a class="btn line" href="/#call">Try one subject</a></div>
 </div>
 </div></section>
 
@@ -239,7 +239,7 @@ fbq('init','1526831918648629');fbq('track','PageView');
 <section class="sec"><div class="wrap stack">
 <h2>More ways to study</h2>
 <div class="tiles" style="gap:16px">
-<div class="more"><b>A-Level Weekend</b><span>£5,760 a year, annual or termly</span><div><strong class="num" style="font-size:22px">£576</strong> / month</div></div>
+<div class="more"><b>A-Level Weekend</b><span>£5,760 a year, annual or termly</span><div><strong class="num" style="font-size:22px">£480</strong> / month</div></div>
 <div class="more"><b>Individual tutoring</b><span>Sessions on demand</span><div><a href="/#call">Ask about tutoring</a></div></div>
 <div class="more"><b>Exam prep course</b><span>For current students</span><div><a href="/#call">Ask about exam prep</a></div></div>
 <div class="more"><b>Academic English</b><span>Get in touch for details</span><div><a href="/#call">Ask about Academic English</a></div></div>
@@ -249,7 +249,7 @@ fbq('init','1526831918648629');fbq('track','PageView');
 
 <section class="cta doodle-white"><div class="wrap">
 <h2>Premium British education. Without leaving home.</h2>
-<p style="margin:0;font-size:18px">Full Programme from £864 a month over the 10-month school year.</p>
+<p style="margin:0;font-size:18px">Full Programme from £720 a month, averaged over the year.</p>
 <div class="row" style="justify-content:center"><a class="btn white" href="/#call">Book a call</a><a class="btn ghost" href="https://wa.me/447549989688">WhatsApp us</a></div>
 <div style="font-size:14px">2026 shortlists: The PIEoneer Awards · National Tutoring Awards · WDEA AIED Top 100</div>
 </div></section>
@@ -265,7 +265,7 @@ fbq('init','1526831918648629');fbq('track','PageView');
 (function () {
   var S = { level: 'a', plan: 'a', prog: 'full', sp: 'a' };
   function gbp(n) { return '£' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function mo(y) { return gbp(Math.round(y / 10)); }
+  function mo(y) { return gbp(Math.round(y / 12)); }
   function $(id) { return document.getElementById(id); }
   var E = 'Plus £100 enrolment fee.';
   function fees() {
