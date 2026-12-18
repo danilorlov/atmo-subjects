@@ -86,6 +86,13 @@ article::before{content:"";position:absolute;inset:12px;border:1.5px solid #B98D
 #cr.hold{cursor:grabbing}#cr.off{cursor:default}
 #wish{position:absolute;left:15.5%;right:15.5%;top:46.5%;height:31%;margin:0;display:grid;place-items:center;color:var(--ink);font:600 clamp(17px,4.5cqw,35px)/1.14 "Cormorant Garamond",Georgia,serif;text-wrap:balance;animation:ink .6s}
 @keyframes ink{from{opacity:0}}
+#hint{position:absolute;inset:0;pointer-events:none;transition:opacity .25s}
+#hint.no{opacity:0}
+#dot{position:absolute;left:0;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffff59;border:2.5px solid #fff;box-shadow:0 4px 18px #020616a6;opacity:0}
+#dot::before{content:"";position:absolute;right:calc(100% + 2px);top:50%;width:var(--w,0);height:26px;translate:0 -50%;clip-path:polygon(0 50%,100% 0,100% 100%);background:linear-gradient(90deg,#fff0,#ffffffa6)}
+#tip{position:absolute;left:50%;bottom:8%;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:9px 18px;border-radius:999px;background:#081029d9;color:#fff;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap}
+#tip svg{width:30px;height:14px}
+#tip .m{display:none}@media(hover:hover) and (pointer:fine){#tip .m{display:inline}#tip .f{display:none}}
 #pull{margin-top:26px}
 footer{text-align:center;margin-top:44px}footer a{display:inline-block;padding:12px;color:#EADFC9;font-size:15px;text-underline-offset:4px}
 #boom{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
@@ -102,8 +109,8 @@ footer{text-align:center;margin-top:44px}footer a{display:inline-block;padding:1
 </div></article>
 <section id="gift">
 <h2>And a little present</h2>
-<p>No Christmas is complete without a cracker. Take one end, find someone for the other, and pull!</p>
-<div id="play"><canvas id="cr" width="960" height="720" aria-hidden="true"></canvas><p id="wish" aria-live="polite" hidden></p></div>
+<p>No Christmas is complete without a cracker. Pull the cracker!</p>
+<div id="play"><canvas id="cr" width="960" height="720" aria-hidden="true"></canvas><div id="hint" aria-hidden="true"><i id="dot"></i><div id="tip"><span class="f">Swipe to pull</span><span class="m">Drag to pull</span><svg viewBox="0 0 30 14" fill="none" stroke="#E2B566" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h25M21 1.5 27 7l-6 5.5"/></svg></div></div><p id="wish" aria-live="polite" hidden></p></div>
 <button id="pull" class="btn" type="button">Pull the cracker</button>
 </section>
 <footer><a href="https://atmo-school.com/">atmo-school.com</a></footer>
@@ -117,7 +124,7 @@ const wishes=["May every “I don’t get it” turn into “oh, so that’s how
 let n=-1,order=[],pulled=false,opened=false,frame=0;
 
 /* cracker: 26 rendered frames. 0-8 stretch under the finger, 9-25 the bang */
-const PULL=8,LAST=25,LIMIT=70,cr=$('cr'),cx=cr.getContext('2d'),shots=[];
+const PULL=8,LAST=25,LIMIT=58,cr=$('cr'),cx=cr.getContext('2d'),shots=[];
 const draw=f=>{frame=f;let i=f;while(i>0&&!(shots[i]?.complete&&shots[i].naturalWidth))i--;const s=shots[i];if(s?.complete&&s.naturalWidth)cx.drawImage(s,0,0,960,720)};
 const load=()=>{if(shots.length)return;for(let i=0;i<=LAST;i++){const im=new Image;im.onload=()=>{if(i==0||i==frame)draw(frame)};im.src=`cracker/${String(i).padStart(2,'0')}.webp`;shots.push(im)}};
 
@@ -128,19 +135,33 @@ const open=()=>{if(opened)return;opened=true;load();if(calm)return show();const 
  v.onplaying=go;const p=v.play();if(p)p.catch(()=>{go();end()});setTimeout(()=>{go();end()},3600)};
 $('env').onclick=$('go').onclick=open;addEventListener('load',()=>setTimeout(load,1200));
 
-const pts=new Map();
-const bang=()=>{if(pulled)return;pulled=true;pts.clear();cr.classList.remove('hold');cr.classList.add('off');
+const pts=new Map();let busy=false,t0h=0;
+const bang=()=>{if(pulled)return;pulled=true;$('hint').classList.add('no');pts.clear();cr.classList.remove('hold');cr.classList.add('off');
  if(!order.length)order=wishes.map((_,i)=>i).sort(()=>Math.random()-.5).filter(i=>i!=n);n=order.pop();
  const r=cr.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,r.width);try{navigator.vibrate?.(35)}catch(e){}
  const done=()=>{$('wish').textContent=wishes[n];$('wish').hidden=false;$('pull').textContent='Another cracker'};if(calm){draw(LAST);return done()}
  const t0=performance.now(),from=PULL+1;const step=t=>{const f=Math.min(LAST,from+Math.floor((t-t0)/38));draw(f);f<LAST?requestAnimationFrame(step):done()};requestAnimationFrame(step)};
-const reset=()=>{pulled=false;$('wish').hidden=true;cr.classList.remove('off');draw(0);$('pull').textContent='Pull the cracker'};
-$('pull').onclick=()=>{if(pulled)return reset();if(calm)return bang();if(cr.classList.contains('hold'))return;cr.classList.add('hold');let i=0;const t=setInterval(()=>{draw(Math.min(PULL,++i));if(i>=PULL+2){clearInterval(t);bang()}},45)};
-const total=()=>{let s=0;pts.forEach(p=>s+=Math.max(0,(p.x-p.x0)*p.side));return s};
-cr.onpointerdown=e=>{if(pulled)return;const r=cr.getBoundingClientRect();try{cr.setPointerCapture(e.pointerId)}catch(_){}
- pts.set(e.pointerId,{x0:e.clientX,x:e.clientX,side:e.clientX<r.left+r.width/2?-1:1});cr.classList.add('hold')};
+const reset=()=>{pulled=false;$('hint').classList.remove('no');t0h=0;$('wish').hidden=true;cr.classList.remove('off');draw(0);$('pull').textContent='Pull the cracker'};
+const auto=()=>{if(pulled)return;if(calm)return bang();if(busy)return;busy=true;cr.classList.add('hold');$('hint').classList.add('no');let i=0;const t=setInterval(()=>{draw(Math.min(PULL,++i));if(i>=PULL+2){clearInterval(t);busy=false;bang()}},45)};
+$('pull').onclick=()=>pulled?reset():auto();
+/* any sideways swipe pulls, one finger or two; a plain tap pulls by itself */
+const total=()=>{let s=0;pts.forEach(p=>s+=Math.abs(p.x-p.x0));return s};
+cr.onpointerdown=e=>{if(pulled||busy)return;try{cr.setPointerCapture(e.pointerId)}catch(_){}
+ pts.set(e.pointerId,{x0:e.clientX,x:e.clientX,y0:e.clientY,t:performance.now()});cr.classList.add('hold');$('hint').classList.add('no');draw(0)};
 cr.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;const d=total();draw(Math.min(PULL,Math.round(d/LIMIT*PULL)));if(d>LIMIT)bang()};
-cr.onpointerup=cr.onpointercancel=e=>{pts.delete(e.pointerId);if(!pulled&&!pts.size){cr.classList.remove('hold');draw(0)}};
+cr.onpointerup=cr.onpointercancel=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(!p||pulled||pts.size)return;cr.classList.remove('hold');draw(0);
+ if(e.type=='pointerup'&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&performance.now()-p.t<500)return auto();
+ $('hint').classList.remove('no');t0h=0};
+
+/* hint: a finger slides sideways and the cracker stretches with it, until the visitor touches it */
+const dot=$('dot');let seen=false;
+const hint=t=>{if(!seen)return;requestAnimationFrame(hint);if(pulled||busy||pts.size){dot.style.opacity=0;return}
+ if(!t0h)t0h=t+250;const q=((t-t0h)%2300)/2300;if(t<t0h)return;
+ const m=Math.max(0,Math.min(1,(q-.14)/.38)),e=m*m*(3-2*m),W=cr.clientWidth;
+ dot.style.opacity=q<.1?q/.1:q<.6?1:Math.max(0,1-(q-.6)/.1);
+ dot.style.transform=`translateX(${W*(.5+.36*e)}px) scale(${q<.1?1.35-.35*q/.1:1})`;dot.style.setProperty('--w',W*.24*e*(q>.5?Math.max(0,1-(q-.5)/.12):1)+'px');
+ const f=q<.6?Math.round(e*PULL):Math.max(0,Math.round(PULL*(1-(q-.6)/.07)));if(f!=frame)draw(f)};
+if(!calm)new IntersectionObserver(x=>{const v=x[x.length-1].isIntersecting;if(v&&!seen){seen=true;t0h=0;requestAnimationFrame(hint)}else if(!v)seen=false},{threshold:.5}).observe(cr);
 
 /* foil confetti */
 const bc=$('boom'),bg=bc.getContext('2d');let bits=[],last=0;
