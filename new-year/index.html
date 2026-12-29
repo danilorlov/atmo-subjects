@@ -30,20 +30,21 @@ p{margin:0}.in{max-width:620px;margin:auto;padding-inline:20px}
 #prize h2{font-size:clamp(26px,7vw,36px);color:var(--blue)}#prize p{margin-top:8px}
 #code{display:block;margin:16px 0;padding:12px;border:2px dashed var(--blue);border-radius:12px;font:600 21px/1.3 Unbounded,Arial,sans-serif}
 #prize small{display:block;margin-top:12px;font-size:14px}#again{background:none;border:0;color:#fff;font:15px Inter,Arial,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}[hidden]{display:none!important}</style>
-<section class="play"><div class="in"><div class="gift"><h2>And a small gift to begin with</h2><p>Spin the wheel once. Every sector wins: 10% off the first month, or a 14&#8209;day trial.</p></div>
-<canvas id="wheel" role="img" aria-label="Wheel with ten equal sectors: eight of 10% off the first month and two 14-day trials"></canvas>
+<section class="play"><div class="in"><div class="gift"><h2>And a small gift to begin with</h2><p>One spin, and every spin wins.</p></div>
+<canvas id="wheel" role="img" aria-label="Prize wheel with sectors for 3%, 5%, 7% and 10% off and a 14-day trial"></canvas>
 <button class="btn" id="spin">Spin the wheel</button>
 <div id="prize" aria-live="polite" hidden><p class="won">You won</p><h2 id="pt" tabindex="-1"></h2><p id="pd"></p><span id="code"></span><a class="btn" id="claim" target="_blank" rel="noopener">Claim on WhatsApp</a><small>Or send the code to +44 7549 989688 or international@atmoschool.com</small></div>
 <button id="again" hidden>Preview only: spin again</button>
 </div></section>
 <style>footer{padding-block:28px 40px;font-size:14px;color:#c3cef0}footer p+p{margin-top:10px}</style>
 <canvas id="boom" aria-hidden="true" hidden></canvas>
-<footer class="in"><p>Ten equal sectors: eight give 10% off and two give a 14-day trial (the usual trial is 7 days). The discount applies to the first month’s fee for new students. One spin per family, claim by 31 January 2027.</p><p>ATMO School, a registered online Cambridge International School</p></footer>
+<footer class="in"><p>The draw is weighted in your favour: about 8 in 10 spins give 10% off and 2 in 10 give a 14-day trial (the usual trial is 7 days). The smaller discounts on the wheel are not drawn. The discount applies to the first month’s fee for new students. One spin per family, claim by 31 January 2027.</p><p>ATMO School, a registered online Cambridge International School</p></footer>
 <script>{
 const NAVY='#0a1238',BLUE='#1d4ed0',GOLD='#ffbd1a',TAU=Math.PI*2,LOOP=4.5;
-// 10 equal sectors: 8 x 10% and 2 x 14 days, so the real odds are 80/20 and match what the wheel shows
-const T={t:'14 days',id:'trial',f:['#ffffff',NAVY]},P=(bg,fg)=>({t:'10%',id:'10',f:[bg,fg]}),G=P(GOLD,NAVY),B=P(BLUE,'#ffffff'),L=P('#7fa2ff',NAVY);
-const SECTORS=[G,B,T,L,G,B,L,T,G,B];
+const S=(t,id,bg,fg)=>({t,id,f:[bg,fg]}),T=S('14 days','trial','#ffffff',NAVY),X=S('10%','10',GOLD,NAVY),C=S('3%','3','#7fa2ff',NAVY);
+const SECTORS=[X,C,T,S('5%','5','#4a78f0','#ffffff'),X,S('7%','7',BLUE,'#ffffff'),T,C];
+// The draw is weighted: 80% land on 10%, 20% on the 14-day trial, never on 3/5/7. The footer note says so; keep them in step.
+const draw=()=>{const u=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,id=u(10)<8?'10':'trial',m=SECTORS.map((x,i)=>x.id===id?i:-1).filter(i=>i>=0);return m[u(m.length)]};
 const rnd=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)};
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
 function drawHero(c,w,h,t){
@@ -77,16 +78,16 @@ function drawWheel(c,s,ang,t){
   for(let i=0;i<24;i++){const a=i/24*TAU;c.fillStyle=(i+Math.floor((t||0)*4))%2?GOLD:'#fff';c.beginPath();c.arc(Math.cos(a)*R*.902,Math.sin(a)*R*.902,R*.02,0,TAU);c.fill()}
   c.rotate(ang-Math.PI/2);
   SECTORS.forEach((x,i)=>{const [bg,fg]=x.f;c.fillStyle=bg;c.beginPath();c.moveTo(0,0);c.arc(0,0,r,(i-.5)*st,(i+.5)*st);c.closePath();c.fill();c.strokeStyle=NAVY;c.lineWidth=R*.012;c.stroke();
-    c.save();c.rotate(i*st);c.translate(r*.7,0);c.rotate(Math.PI/2);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';
-    if(x.id==='trial'){c.font=`800 ${R*.17}px Unbounded, sans-serif`;c.fillText('14',0,-R*.075);c.font=`600 ${R*.095}px Inter, sans-serif`;c.fillText('days',0,R*.075)}
-    else{c.font=`800 ${R*.125}px Unbounded, sans-serif`;c.fillText(x.t,0,-R*.02)}
+    c.save();c.rotate(i*st);c.translate(r*.66,0);c.rotate(Math.PI/2);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';
+    if(x.id==='trial'){c.font=`800 ${R*.19}px Unbounded, sans-serif`;c.fillText('14',0,-R*.075);c.font=`600 ${R*.095}px Inter, sans-serif`;c.fillText('days',0,R*.075)}
+    else{c.font=`800 ${R*.155}px Unbounded, sans-serif`;c.fillText(x.t,0,-R*.02)}
     c.restore()});
   c.restore();c.save();c.translate(R,R);
   c.fillStyle=NAVY;c.beginPath();c.arc(0,0,R*.2,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=R*.025;c.stroke();
   c.rotate(-.35);c.strokeStyle=GOLD;c.lineWidth=R*.028;c.beginPath();c.ellipse(0,0,R*.13,R*.05,0,0,TAU);c.stroke();c.rotate(.35);
   c.fillStyle=GOLD;c.strokeStyle=NAVY;c.lineWidth=R*.02;c.beginPath();c.moveTo(-R*.085,-R*.99);c.lineTo(R*.085,-R*.99);c.lineTo(0,-R*.76);c.closePath();c.fill();c.stroke();c.restore()}
 
-const $=i=>document.getElementById(i),KEY='atmo-ny27-v2',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),KEY='atmo-ny27-v3',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(){try{return localStorage.getItem(KEY)}catch{return null}},set(v){try{v===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,v)}catch{}}};
 const live=/(^|\.)atmo-?school\.com$/.test(location.hostname);
 let ang=0,busy=false;
@@ -114,7 +115,7 @@ const boom=()=>{const e=$('boom');e.hidden=false;const c=fit(e),W=e.width,H=e.he
     c.globalAlpha=1;if(parts.length||plan.length)requestAnimationFrame(run);else e.hidden=true};requestAnimationFrame(run)};
 const rest=i=>-i*TAU/SECTORS.length;
 $('spin').onclick=()=>{if(busy)return;busy=true;$('spin').disabled=true;$('spin').textContent='Spinning';
-  const i=crypto.getRandomValues(new Uint32Array(1))[0]%SECTORS.length;store.set(String(i));
+  const i=draw();store.set(String(i));
   const from=ang%TAU,jit=(Math.random()-.5)*.5*TAU/SECTORS.length,to=rest(i)+jit+TAU*7,t0=performance.now(),D=calm?1:5200;
   const step=n=>{const p=Math.min(1,Math.max(0,(n-t0)/D));ang=from+(to-from)*(1-Math.pow(1-p,4));if(p<1)return requestAnimationFrame(step);busy=false;if(calm)frame(0);else{$('wheel').classList.add('hit');$('prize').classList.add('pop');boom()}show(i,true)};requestAnimationFrame(step)};
 $('wheel').onclick=()=>{if(!$('spin').hidden)$('spin').click()};
