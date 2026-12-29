@@ -105,6 +105,7 @@ input:focus,select:focus{border-color:var(--sky);outline:none;background:var(--g
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','1526831918648629');fbq('track','PageView');
 </script>
+<script src="/analytics.js" defer></script>
 </head>
 <body>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1526831918648629&ev=PageView&noscript=1"/></noscript>
@@ -307,7 +308,7 @@ function check(){go.disabled=!valid();if(flow[i]==='details')$('#err').textConte
 function show(){
  const v=flow[i];
  $$('section[data-v]').forEach(s=>s.classList.toggle('hide',s.dataset.v!==v));
- try{if(!window._seen)window._seen={};if(!_seen[v]){_seen[v]=1;fbq('trackCustom','BookCallStep',{step:v,step_index:i+1});if(v==='fees')fbq('track','ViewContent',{content_name:'Book a call - fees'});if(v==='time')fbq('track','InitiateCheckout',{content_name:'Book a call - details done'});}}catch(e){}
+ try{if(!window._seen)window._seen={};if(!_seen[v]){_seen[v]=1;(window.atmoQ=window.atmoQ||[]).push(['book_call_step',{step:v,step_index:i+1}]);fbq('trackCustom','BookCallStep',{step:v,step_index:i+1});if(v==='fees')fbq('track','ViewContent',{content_name:'Book a call - fees'});if(v==='time')fbq('track','InitiateCheckout',{content_name:'Book a call - details done'});}}catch(e){}
  $$('#steps li[data-s]').forEach(li=>{const s=+li.dataset.s;li.classList.toggle('on',s===stepOf[v]);li.classList.toggle('done',s<stepOf[v]);});
  $$('.side img').forEach(im=>im.classList.toggle('on',im.dataset.p===pics[v]));
  const [n,t]=stats[v];$('#stat').innerHTML=`<b>${n}</b><span>${t}</span>`;
